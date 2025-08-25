@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Employee Portal</title>
+  <script type="module">
+    // Import Firebase modules
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // Firebase config
+    const firebaseConfig = { 
+      apiKey: "AIzaSyC_xk2lEefiIx05yfb0XOh3yP-4vsVE2QE",
+      authDomain: "sagar-fb414.firebaseapp.com",
+      databaseURL: "https://sagar-fb414-default-rtdb.firebaseio.com",
+      projectId: "sagar-fb414",
+      storageBucket: "sagar-fb414.firebasestorage.app",
+      messagingSenderId: "1032826277929",
+      appId: "1:1032826277929:web:c9c400f88fdd3f4b3c8c38"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    // Register
+    window.register = async function() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      try {
+        await createUserWithEmailAndPassword(auth, email, password);
+        alert("Registered successfully!");
+      } catch (error) {
+        alert(error.message);
+      }
+    }
+
+    // Login
+    window.login = async function() {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        alert("Logged in successfully!");
+      } catch (error) {
+        alert(error.message);
+      }
+    }
+
+    // Logout
+    window.logout = async function() {
+      await signOut(auth);
+      document.getElementById("authCard").style.display = "block";
+      document.getElementById("employeeForm").style.display = "none";
+    }
+
+    // Add Employee
+    window.addEmployee = async function() {
+      const name = document.getElementById("empName").value;
+      const designation = document.getElementById("empDesignation").value;
+      const experience = document.getElementById("empExperience").value;
+
+      if (!name || !designation || !experience) {
+        alert("Please fill all fields!");
+        return;
+      }
+
+      const empRef = push(ref(db, "employees"));
+      await set(empRef, {
+        name,
+        designation,
+        experience
+      });
+
+      alert("Employee added!");
+      document.getElementById("empName").value = "";
+      document.getElementById("empDesignation").value = "";
+      document.getElementById("empExperience").value = "";
+    }
+
+    // Auth state listener
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById("authCard").style.display = "none";
+        document.getElementById("employeeForm").style.display = "block";
+        document.getElementById("logoutBtn").style.display = "block";
+      } else {
+        document.getElementById("authCard").style.display = "block";
+        document.getElementById("employeeForm").style.display = "none";
+      }
+    });
+  </script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      padding: 20px;
+    }
+    .card {
+      max-width: 400px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    #employeeForm, #logoutBtn {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card" id="authCard">
+    <h2>Login / Register</h2>
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <button onclick="register()">Register</button>
+  </div>
+
+  <div class="card" id="employeeForm">
+    <h2>Employee Details</h2>
+    <input type="text" id="empName" placeholder="Employee Name">
+    <input type="text" id="empDesignation" placeholder="Designation">
+    <input type="number" id="empExperience" placeholder="Years of Experience">
+    <button onclick="addEmployee()">Add Employee</button>
+    <button id="logoutBtn" onclick="logout()">Logout</button>
+  </div>
+
+</body>
+</html>
